@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://clovon6.github.io/WorldOpinions/sitemap.xml
