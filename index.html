@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>World Opinions — Rate Countries on an Interactive World Map</title>
+<meta name="description" content="Explore an interactive world map and rate countries from Hate to Love. Share your opinions in the anonymous World Opinions global survey.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#292a27">
+<meta property="og:type" content="website">
+<meta property="og:title" content="World Opinions — Rate Countries on an Interactive World Map">
+<meta property="og:description" content="Choose a country, share your opinion, and see your ratings shape an interactive world map. Take part in the anonymous global survey.">
+<meta property="og:site_name" content="World Opinions">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="World Opinions — Rate Countries on an Interactive World Map">
+<meta name="twitter:description" content="An anonymous global survey where you can rate countries on an interactive world map.">
+<link rel="icon" href="data:,">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "World Opinions",
+  "applicationCategory": "SurveyApplication",
+  "operatingSystem": "Any",
+  "description": "An anonymous public survey where visitors can rate countries on an interactive world map using five opinion categories.",
+  "browserRequirements": "Requires JavaScript and an internet connection.",
+  "isAccessibleForFree": true
+}
+</script>
+
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750;800&display=swap');
+
+:root {
+  --ink: #202124;
+  --muted: #5f6368;
+  --yellow: #fbbc04;
+  --background: #fff8e1;
+  --surface: #ffffff;
+  --surface-soft: #fffdf5;
+  --border: #e5e7eb;
+
+  --hate: #ea4335;
+  --dislike: #f29900;
+  --neutral: #dfe3e8;
+  --like: #4285f4;
+  --love: #34a853;
+
+  --map-default: #d5e6f5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--ink);
+  font-family: 'Inter', Arial, sans-serif;
+  font-weight: 500;
+}
+
+button,
+select {
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+header {
+  height: 68px;
+  border-bottom: 1px solid #eadcae;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 20px;
+}
+
+.brand {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+  color: var(--ink);
+}
+
+.brand span {
+  color: #b78100;
+}
+
+main {
+  max-width: 1220px;
+  margin: auto;
+  padding: 24px 22px 46px;
+}
+
+.intro {
+  text-align: center;
+  margin: 0 0 19px;
+}
+
+.intro h1 {
+  font-size: clamp(30px, 4vw, 46px);
+  font-weight: 750;
+  letter-spacing: -1.8px;
+  margin: 0 0 8px;
+}
+
+.intro p {
+  color: var(--muted);
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  font-weight: 500;
+}
+
+.map-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 12px;
+  box-shadow: 0 8px 28px rgba(38, 50, 56, .08);
+  border-radius: 14px;
+}
+
+#map {
+  width: 100%;
+  height: auto;
+  display: block;
+  min-height: 220px;
+  max-height: 610px;
+  background: white;
+  border-radius: 8px;
+}
+
+.country {
+  stroke: #ffffff;
+  stroke-width: 1;
+  cursor: pointer;
+  transition: fill .15s, stroke .15s;
+}
+
+.country:hover {
+  stroke: #202124;
+  stroke-width: 1.8;
+  filter: brightness(1.05);
+}
+
+.country.active {
+  stroke: #202124;
+  stroke-width: 2.8;
+}
+
+.map-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 11px 3px 1px;
+}
+
+.legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.legend span {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.swatch {
+  width: 11px;
+  height: 11px;
+  display: inline-block;
+  border-radius: 50%;
+}
+
+.survey {
+  max-width: 760px;
+  margin: 22px auto 0;
+  text-align: center;
+}
+
+.counter {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  color: #9a6b00;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.country-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  min-height: 58px;
+}
+
+.flag {
+  font: 38px "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+}
+
+.country-name {
+  font-size: clamp(30px, 4.5vw, 44px);
+  font-weight: 750;
+  letter-spacing: -1.5px;
+}
+
+.prompt {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 8px 0 17px;
+}
+
+.ratings {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.rate {
+  border: 2px solid transparent;
+  border-radius: 9px;
+  padding: 14px 5px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .13s, filter .13s, box-shadow .13s;
+}
+
+.rate:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.06);
+  box-shadow: 0 7px 18px rgba(0, 0, 0, .12);
+}
+
+.rate.selected {
+  outline: 2px solid #202124;
+  outline-offset: 2px;
+}
+
+.hate {
+  background: var(--hate);
+  color: white;
+}
+
+.dislike {
+  background: var(--dislike);
+  color: #202124;
+}
+
+.neutral {
+  background: var(--neutral);
+  color: #263238;
+}
+
+.like {
+  background: var(--like);
+  color: white;
+}
+
+.love {
+  background: var(--love);
+  color: white;
+}
+
+.nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 15px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.nav button,
+.subtle {
+  background: none;
+  border: 0;
+  color: #9a6b00;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  padding: 8px 5px;
+}
+
+.nav button:hover,
+.subtle:hover {
+  text-decoration: underline;
+}
+
+.origin {
+  max-width: 760px;
+  margin: 25px auto 0;
+  border-top: 1px solid rgba(20, 38, 56, .22);
+  padding-top: 17px;
+  text-align: center;
+}
+
+.origin label {
+  display: block;
+  font-size: 13px;
+  color: #263b4d;
+  margin-bottom: 9px;
+}
+
+.origin select {
+  background: var(--surface-soft);
+  border: 1px solid #d8dce0;
+  color: var(--ink);
+  padding: 11px 13px;
+  min-width: min(340px, 100%);
+  border-radius: 7px;
+  font-size: 14px;
+}
+
+.privacy {
+  font-size: 11px;
+  line-height: 1.6;
+  color: #53616c;
+  margin: 9px auto 0;
+  max-width: 560px;
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+.status {
+  font-size: 12px;
+  color: #9a6b00;
+  min-height: 18px;
+  margin-top: 10px;
+  text-align: center;
+}
+
+.origin-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  background: rgba(38, 50, 56, .48);
+  backdrop-filter: blur(5px);
+}
+
+.origin-gate.hidden {
+  display: none;
+}
+
+.origin-card {
+  width: min(480px, 100%);
+  padding: 34px 30px;
+  background: white;
+  border: 1px solid #eadcae;
+  border-radius: 18px;
+  box-shadow: 0 18px 55px rgba(38, 50, 56, .18);
+  text-align: center;
+}
+
+.gate-kicker {
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .2em;
+  color: #9a6b00;
+  margin-bottom: 18px;
+}
+
+.origin-card h2 {
+  font-size: clamp(28px, 6vw, 36px);
+  line-height: 1.12;
+  font-weight: 750;
+  letter-spacing: -1.3px;
+  margin: 0 0 12px;
+  color: var(--ink);
+}
+
+.origin-card p {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted);
+  margin: 0 0 22px;
+}
+
+.origin-card select {
+  width: 100%;
+  padding: 15px;
+  border-radius: 10px;
+  border: 1px solid #d8dce0;
+  background: var(--surface-soft);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.origin-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.origin-actions button {
+  flex: 1;
+  padding: 14px 10px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .15s, filter .15s;
+}
+
+.origin-actions button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+}
+
+.origin-confirm {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.origin-skip {
+  background: #eef1f4;
+  color: var(--ink);
+}
+
+.completion {
+  margin: 28px auto 0;
+  text-align: center;
+}
+
+.completion p {
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+.completion button {
+  background: var(--yellow);
+  color: var(--ink);
+  border: 0;
+  border-radius: 9px;
+  padding: 14px 22px;
+  font: 700 15px inherit;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #d99b00;
+  transition: transform .15s, filter .15s;
+}
+
+.completion button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.03);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 620px) {
+  main {
+    padding: 18px 10px 32px;
+  }
+
+  .map-wrap {
+    padding: 6px;
+    border-radius: 8px;
+  }
+
+  .ratings {
+    gap: 5px;
+  }
+
+  .rate {
+    padding: 13px 2px;
+    font-size: 11px;
+    border-radius: 6px;
+  }
+
+  .country-title {
+    gap: 8px;
+  }
+
+  .flag {
+    font-size: 31px;
+  }
+
+  .nav {
+    margin-top: 10px;
+  }
+
+  .map-caption {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 520px) {
+  .origin-card {
+    padding: 28px 20px;
+  }
+
+  .origin-actions {
+    flex-direction: column;
+  }
+}
+
+</style>
+</head>
+<body>
+<div class="origin-gate" id="originGate" role="dialog" aria-modal="true" aria-labelledby="originHeading">
+ <div class="origin-card">
+  <div class="gate-kicker">WORLD OPINIONS · QUICK START</div>
+  <h2 id="originHeading">Where are you from?</h2>
+  <p>Your country of origin helps us understand how opinions differ around the world. This is optional.</p>
+  <select id="originGateSelect" aria-label="Choose your country of origin">
+   <option value="">Prefer not to say</option>
+  </select>
+  <div class="origin-actions">
+   <button class="origin-confirm" id="originConfirm" type="button">Continue</button>
+   <button class="origin-skip" id="originSkip" type="button">Prefer not to say</button>
+  </div>
+ </div>
+</div>
+<select id="origin" aria-hidden="true" tabindex="-1" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" aria-label="Country of origin"></select>
+<header><div class="brand">world<span>opinions</span></div></header>
+<main>
+ <div class="intro"><h1>A world of opinions.</h1><p>A voluntary, anonymous survey. Explore the map and share your view of each country.</p></div>
+ <section class="map-wrap">
+  <svg id="map" viewBox="0 0 1000 520" role="img" aria-label="Interactive world map"></svg>
+  <div class="map-caption"><span id="map-help">Select any country on the map, or use the country reel below.</span><div class="legend" id="legend"></div></div>
+ </section>
+ <section class="survey">
+  <div class="counter" id="counter">COUNTRY REEL · LOADING</div>
+  <div class="country-title"><span class="flag" id="flag">🌍</span><span class="country-name" id="country">Loading map…</span></div>
+  <p class="prompt">What's your opinion of this country?</p>
+  <div class="ratings" id="ratings">
+   <button class="rate hate" data-rating="hate">Hate</button><button class="rate dislike" data-rating="dislike">Dislike</button><button class="rate neutral" data-rating="neutral">Neutral</button><button class="rate like" data-rating="like">Like</button><button class="rate love" data-rating="love">Love</button>
+  </div>
+  <div class="nav"><button id="previous">← Previous</button><span id="rated-count">0 rated</span><button id="skip">Skip →</button></div>
+ </section>
+ <div class="completion" id="completion" hidden><p>Your world map is ready.</p><button id="downloadPng" type="button">Download your map · PNG</button></div>
+ <div id="status" class="sr-only" role="status" aria-live="polite"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script><script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<script>
+(()=>{
+const ENDPOINT="https://script.google.com/macros/s/AKfycbxWPzN-vBHdHvYgvLiqE3hUyewF7s1uATDGb34DpdYBSnpO8zJwOKejYaCkw_qPqeqadA/exec";
+const cats = [
+  ["hate", "Hate", "#ea4335"],
+  ["dislike", "Dislike", "#f29900"],
+  ["neutral", "Neutral", "#dfe3e8"],
+  ["like", "Like", "#4285f4"],
+  ["love", "Love", "#34a853"]
+];
+const $=id=>document.getElementById(id),svg=d3.select("#map"),proj=d3.geoNaturalEarth1().fitExtent([[8,8],[992,512]],{type:"Sphere"}),path=d3.geoPath(proj);
+let countries = [];
+let selected = null;
+let ratings = {};
+let queue = [];
+let queueIndex = 0;
+let mode = "reel";
+
+// Serialize submissions so requests do not overlap.
+
+const names = new Map();
+const isoNumericToAlpha2={"533":"AW","004":"AF","024":"AO","660":"AI","248":"AX","008":"AL","020":"AD","784":"AE","032":"AR","051":"AM","016":"AS","010":"AQ","260":"TF","028":"AG","036":"AU","040":"AT","031":"AZ","108":"BI","056":"BE","204":"BJ","535":"BQ","854":"BF","050":"BD","100":"BG","048":"BH","044":"BS","070":"BA","652":"BL","112":"BY","084":"BZ","060":"BM","068":"BO","076":"BR","052":"BB","096":"BN","064":"BT","074":"BV","072":"BW","140":"CF","124":"CA","166":"CC","756":"CH","152":"CL","156":"CN","384":"CI","120":"CM","180":"CD","178":"CG","184":"CK","170":"CO","174":"KM","132":"CV","188":"CR","192":"CU","531":"CW","162":"CX","136":"KY","196":"CY","203":"CZ","276":"DE","262":"DJ","212":"DM","208":"DK","214":"DO","012":"DZ","218":"EC","818":"EG","232":"ER","732":"EH","724":"ES","233":"EE","231":"ET","246":"FI","242":"FJ","238":"FK","250":"FR","234":"FO","583":"FM","266":"GA","826":"GB","268":"GE","831":"GG","288":"GH","292":"GI","324":"GN","312":"GP","270":"GM","624":"GW","226":"GQ","300":"GR","308":"GD","304":"GL","320":"GT","254":"GF","316":"GU","328":"GY","344":"HK","334":"HM","340":"HN","191":"HR","332":"HT","348":"HU","360":"ID","833":"IM","356":"IN","086":"IO","372":"IE","364":"IR","368":"IQ","352":"IS","376":"IL","380":"IT","388":"JM","832":"JE","400":"JO","392":"JP","398":"KZ","404":"KE","417":"KG","116":"KH","296":"KI","659":"KN","410":"KR","414":"KW","418":"LA","422":"LB","430":"LR","434":"LY","662":"LC","438":"LI","144":"LK","426":"LS","440":"LT","442":"LU","428":"LV","446":"MO","663":"MF","504":"MA","492":"MC","498":"MD","450":"MG","462":"MV","484":"MX","584":"MH","807":"MK","466":"ML","470":"MT","104":"MM","499":"ME","496":"MN","580":"MP","508":"MZ","478":"MR","500":"MS","474":"MQ","480":"MU","454":"MW","458":"MY","175":"YT","516":"NA","540":"NC","562":"NE","574":"NF","566":"NG","558":"NI","570":"NU","528":"NL","578":"NO","524":"NP","520":"NR","554":"NZ","512":"OM","586":"PK","591":"PA","612":"PN","604":"PE","608":"PH","585":"PW","598":"PG","616":"PL","630":"PR","408":"KP","620":"PT","600":"PY","275":"PS","258":"PF","634":"QA","638":"RE","642":"RO","643":"RU","646":"RW","682":"SA","729":"SD","686":"SN","702":"SG","239":"GS","654":"SH","744":"SJ","090":"SB","694":"SL","222":"SV","674":"SM","706":"SO","666":"PM","688":"RS","728":"SS","678":"ST","740":"SR","703":"SK","705":"SI","752":"SE","748":"SZ","534":"SX","690":"SC","760":"SY","796":"TC","148":"TD","768":"TG","764":"TH","762":"TJ","772":"TK","795":"TM","626":"TL","776":"TO","780":"TT","788":"TN","792":"TR","798":"TV","158":"TW","834":"TZ","800":"UG","804":"UA","581":"UM","858":"UY","840":"US","860":"UZ","336":"VA","670":"VC","862":"VE","092":"VG","850":"VI","704":"VN","548":"VU","876":"WF","882":"WS","887":"YE","710":"ZA","894":"ZM","716":"ZW"};
+function flagFromCode(code){if(!/^[A-Z]{2}$/.test(code))return "🏳️";return [...code].map(c=>String.fromCodePoint(127397+c.charCodeAt(0))).join("")}
+function setStatus(message) {
+  $("status").textContent = message;
+}
+
+
+const LEGACY_PENDING_KEY = "worldOpinionsPendingV2";
+const OUTBOX_DB = "worldOpinionsOutbox";
+const OUTBOX_STORE = "pending";
+let serviceWorkerRegistration = null;
+let fallbackSending = false;
+let outboxFlushTimer = null;
+
+function openOutbox() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(OUTBOX_DB, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(OUTBOX_STORE)) {
+        db.createObjectStore(OUTBOX_STORE, { keyPath: "submissionId" });
+      }
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function outboxPut(item) {
+  const db = await openOutbox();
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction(OUTBOX_STORE, "readwrite");
+    tx.objectStore(OUTBOX_STORE).put(item);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+  db.close();
+}
+
+async function outboxAll() {
+  const db = await openOutbox();
+  const rows = await new Promise((resolve, reject) => {
+    const tx = db.transaction(OUTBOX_STORE, "readonly");
+    const request = tx.objectStore(OUTBOX_STORE).getAll();
+    request.onsuccess = () => resolve(request.result || []);
+    request.onerror = () => reject(request.error);
+  });
+  db.close();
+  return rows.sort((a, b) => a.createdAt - b.createdAt);
+}
+
+async function outboxDelete(ids) {
+  if (!ids.length) return;
+  const db = await openOutbox();
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction(OUTBOX_STORE, "readwrite");
+    const store = tx.objectStore(OUTBOX_STORE);
+    ids.forEach(id => store.delete(id));
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+  db.close();
+}
+
+async function migrateLegacyQueue() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LEGACY_PENDING_KEY) || "[]");
+    if (Array.isArray(saved)) {
+      for (const item of saved) {
+        if (!item || typeof item.ratedCountry !== "string" || typeof item.newRating !== "string") continue;
+        await outboxPut({
+          ...item,
+          submissionId: item.submissionId || (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`),
+          createdAt: item.createdAt || Date.now()
+        });
+      }
+    }
+    localStorage.removeItem(LEGACY_PENDING_KEY);
+  } catch (error) {
+    console.warn("Could not migrate old pending ratings:", error);
+  }
+}
+
+async function registerBackgroundSync() {
+  if (!("serviceWorker" in navigator)) return;
+  try {
+    serviceWorkerRegistration = await navigator.serviceWorker.register("./sw.js");
+    await navigator.serviceWorker.ready;
+    if ("sync" in serviceWorkerRegistration) {
+      await serviceWorkerRegistration.sync.register("world-opinions-outbox");
+    }
+  } catch (error) {
+    console.warn("Background sync registration unavailable:", error);
+  }
+}
+
+async function requestOutboxFlush() {
+  try {
+    if (serviceWorkerRegistration && "sync" in serviceWorkerRegistration) {
+      await serviceWorkerRegistration.sync.register("world-opinions-outbox").catch(() => {});
+    }
+    clearTimeout(outboxFlushTimer);
+    outboxFlushTimer = setTimeout(() => {
+      if (serviceWorkerRegistration && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.controller.postMessage({ type: "FLUSH_OUTBOX" });
+      } else {
+        // Fallback for browsers without an active service worker.
+        flushOutboxFromPage();
+      }
+    }, 250);
+  } catch (error) {
+    console.warn("Could not request outbox flush:", error);
+  }
+}
+
+async function flushOutboxFromPage() {
+  if (fallbackSending || !navigator.onLine) return;
+  fallbackSending = true;
+  try {
+    while (true) {
+      const rows = await outboxAll();
+      if (!rows.length) break;
+      const batch = rows.slice(0, 50);
+      await fetch(ENDPOINT, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ batch }),
+        keepalive: true
+      });
+      await outboxDelete(batch.map(item => item.submissionId));
+    }
+  } catch (error) {
+    console.warn("Outbox will retry when connectivity returns:", error);
+  } finally {
+    fallbackSending = false;
+  }
+}
+
+function enqueueSubmission(payload) {
+  const item = {
+    ...payload,
+    submissionId: (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`),
+    createdAt: Date.now()
+  };
+  outboxPut(item).then(() => {
+    requestOutboxFlush();
+  }).catch(error => {
+    console.error("Could not persist rating locally:", error);
+    setStatus("This rating could not be saved on this device. Please keep the page open and try again.");
+  });
+}
+
+function updateSubmissionStatus() {
+  // Deliberately no visible queue indicator; submissions run quietly.
+}
+
+function paint(){svg.selectAll(".country").attr("fill",d=>cats.find(c=>c[0]===ratings[d.id])?.[2]||"#d5e6f5").classed("active",d=>selected&&d.id===selected.id)}
+function showCountry(f){
+ selected=f;$("country").textContent=f.properties.name;$("flag").textContent=flagFromCode(f.properties.iso_a2||"");
+ $("counter").textContent=mode==="reel"?`COUNTRY REEL · ${Math.min(Object.keys(ratings).length+1,countries.length)} / ${countries.length}`:"MAP SELECTION";
+ document.querySelectorAll(".rate").forEach(b=>b.classList.toggle("selected",ratings[f.id]===b.dataset.rating));
+ $("rated-count").textContent=`${Object.keys(ratings).length} rated`;
+ paint();
+}
+function nextUnrated(){$("completion").hidden=true;queue=countries.filter(c=>!ratings[c.id]).map(c=>c.id);if(!queue.length){requestOutboxFlush();$("country").textContent="You've rated every country";$("flag").textContent="🌍";$("counter").textContent="SURVEY COMPLETE";selected=null;paint();$("completion").hidden=false;return}
+ queueIndex=Math.min(queueIndex,queue.length-1);const f=countries.find(c=>c.id===queue[queueIndex]);showCountry(f)}
+function moveToNext(){queue=countries.filter(c=>!ratings[c.id]).map(c=>c.id);if(!queue.length){nextUnrated();return}queueIndex=0;nextUnrated()}
+// Pending ratings are persisted in IndexedDB. A service worker retries
+// them after the page closes where Background Sync is supported; otherwise
+// they are resumed when the visitor opens the site again.
+
+window.addEventListener("online", requestOutboxFlush);
+window.addEventListener("pageshow", requestOutboxFlush);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") requestOutboxFlush();
+});
+
+function submitDelta(country, newRating) {
+  if (!country || !country.properties) return;
+
+  const oldRating = ratings[country.id] || null;
+  const countryCode = String(country.properties.name || "").trim();
+
+  if (!countryCode) {
+    setStatus("Could not identify this map feature. Rating not submitted.");
+    return;
+  }
+
+  // Update the local map immediately.
+  ratings[country.id] = newRating;
+  paint();
+  showCountry(country);
+
+  // Capture a complete snapshot before the carousel advances.
+  const payload = {
+    ratedCountry: countryCode,
+    oldRating: oldRating,
+    newRating: newRating,
+    respondentCountry: $("origin").value || "undisclosed"
+  };
+
+  enqueueSubmission(payload);
+
+  // The visitor can continue while the queue sends requests in order.
+  mode = "reel";
+  queue = countries.filter(item => !ratings[item.id]).map(item => item.id);
+  queueIndex = 0;
+  nextUnrated();
+}
+
+document.querySelectorAll(".rate").forEach(button => {
+  button.addEventListener("click", () => {
+    if (selected) submitDelta(selected, button.dataset.rating);
+  });
+});
+$("previous").addEventListener("click",()=>{if(!countries.length)return;if(mode==="reel"){queue=countries.filter(c=>!ratings[c.id]).map(c=>c.id);if(queue.length){queueIndex=(queueIndex+1)%queue.length;showCountry(countries.find(c=>c.id===queue[queueIndex]))}}else if(selected)showCountry(selected)});
+$("skip").addEventListener("click",()=>{if(!countries.length)return;mode="reel";queue=countries.filter(c=>!ratings[c.id]).map(c=>c.id);if(queue.length){queueIndex=(queueIndex+1)%queue.length;showCountry(countries.find(c=>c.id===queue[queueIndex]))}});
+$("origin").addEventListener("change",()=>{});
+
+function downloadCompletedMap(){
+ const sourceSvg=$("map");
+ const clone=sourceSvg.cloneNode(true);
+ clone.setAttribute("xmlns","http://www.w3.org/2000/svg");
+ clone.setAttribute("width","1400");
+ clone.setAttribute("height","728");
+ clone.style.background="#ffffff";
+ clone.querySelectorAll(".country").forEach(el=>{el.style.stroke="#ffffff";el.style.strokeWidth="1.1"});
+ const xml=new XMLSerializer().serializeToString(clone);
+ const blob=new Blob([xml],{type:"image/svg+xml;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const image=new Image();
+ image.onload=()=>{
+  const canvas=document.createElement("canvas");
+  canvas.width=1600;canvas.height=1040;
+  const ctx=canvas.getContext("2d");
+  ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle="#202124";ctx.font="700 48px Calibri, Arial, sans-serif";
+  ctx.fillText("World Opinions",80,88);
+  ctx.fillStyle="#5f6368";ctx.font="400 24px Calibri, Arial, sans-serif";
+  ctx.fillText("My view of the world",80,128);
+  ctx.drawImage(image,80,165,1440,749);
+  const labels=[["Hate","#ea4335"],["Dislike","#f29900"],["Neutral","#dfe3e8"],["Like","#4285f4"],["Love","#34a853"]];
+  let x=100;
+  ctx.font="600 22px Calibri, Arial, sans-serif";
+  labels.forEach(([label,color])=>{
+   ctx.beginPath();ctx.arc(x,970,10,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+   ctx.fillStyle="#263238";ctx.fillText(label,x+20,978);x+=label.length*13+88;
+  });
+  canvas.toBlob(png=>{
+   if(!png){URL.revokeObjectURL(url);return}
+   const a=document.createElement("a");
+   a.href=URL.createObjectURL(png);a.download="world-opinions-map.png";
+   document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>{URL.revokeObjectURL(a.href);URL.revokeObjectURL(url)},1000);
+  },"image/png");
+ };
+ image.onerror=()=>URL.revokeObjectURL(url);
+ image.src=url;
+}
+$("downloadPng").addEventListener("click",downloadCompletedMap);
+
+function fillOrigin(){
+ const all=[["AF", "Afghanistan"], ["AL", "Albania"], ["DZ", "Algeria"], ["AS", "American Samoa"], ["AD", "Andorra"], ["AO", "Angola"], ["AI", "Anguilla"], ["AQ", "Antarctica"], ["AG", "Antigua and Barbuda"], ["AR", "Argentina"], ["AM", "Armenia"], ["AW", "Aruba"], ["AU", "Australia"], ["AT", "Austria"], ["AZ", "Azerbaijan"], ["BS", "Bahamas"], ["BH", "Bahrain"], ["BD", "Bangladesh"], ["BB", "Barbados"], ["BY", "Belarus"], ["BE", "Belgium"], ["BZ", "Belize"], ["BJ", "Benin"], ["BM", "Bermuda"], ["BT", "Bhutan"], ["BO", "Bolivia, Plurinational State of"], ["BQ", "Bonaire, Sint Eustatius and Saba"], ["BA", "Bosnia and Herzegovina"], ["BW", "Botswana"], ["BV", "Bouvet Island"], ["BR", "Brazil"], ["IO", "British Indian Ocean Territory"], ["BN", "Brunei Darussalam"], ["BG", "Bulgaria"], ["BF", "Burkina Faso"], ["BI", "Burundi"], ["CV", "Cabo Verde"], ["KH", "Cambodia"], ["CM", "Cameroon"], ["CA", "Canada"], ["KY", "Cayman Islands"], ["CF", "Central African Republic"], ["TD", "Chad"], ["CL", "Chile"], ["CN", "China"], ["CX", "Christmas Island"], ["CC", "Cocos (Keeling) Islands"], ["CO", "Colombia"], ["KM", "Comoros"], ["CG", "Congo"], ["CD", "Congo, The Democratic Republic of the"], ["CK", "Cook Islands"], ["CR", "Costa Rica"], ["HR", "Croatia"], ["CU", "Cuba"], ["CW", "Curaçao"], ["CY", "Cyprus"], ["CZ", "Czechia"], ["CI", "Côte d'Ivoire"], ["DK", "Denmark"], ["DJ", "Djibouti"], ["DM", "Dominica"], ["DO", "Dominican Republic"], ["EC", "Ecuador"], ["EG", "Egypt"], ["SV", "El Salvador"], ["GQ", "Equatorial Guinea"], ["ER", "Eritrea"], ["EE", "Estonia"], ["SZ", "Eswatini"], ["ET", "Ethiopia"], ["FK", "Falkland Islands (Malvinas)"], ["FO", "Faroe Islands"], ["FJ", "Fiji"], ["FI", "Finland"], ["FR", "France"], ["GF", "French Guiana"], ["PF", "French Polynesia"], ["TF", "French Southern Territories"], ["GA", "Gabon"], ["GM", "Gambia"], ["GE", "Georgia"], ["DE", "Germany"], ["GH", "Ghana"], ["GI", "Gibraltar"], ["GR", "Greece"], ["GL", "Greenland"], ["GD", "Grenada"], ["GP", "Guadeloupe"], ["GU", "Guam"], ["GT", "Guatemala"], ["GG", "Guernsey"], ["GN", "Guinea"], ["GW", "Guinea-Bissau"], ["GY", "Guyana"], ["HT", "Haiti"], ["HM", "Heard Island and McDonald Islands"], ["VA", "Holy See (Vatican City State)"], ["HN", "Honduras"], ["HK", "Hong Kong"], ["HU", "Hungary"], ["IS", "Iceland"], ["IN", "India"], ["ID", "Indonesia"], ["IR", "Iran, Islamic Republic of"], ["IQ", "Iraq"], ["IE", "Ireland"], ["IM", "Isle of Man"], ["IL", "Israel"], ["IT", "Italy"], ["JM", "Jamaica"], ["JP", "Japan"], ["JE", "Jersey"], ["JO", "Jordan"], ["KZ", "Kazakhstan"], ["KE", "Kenya"], ["KI", "Kiribati"], ["KP", "Korea, Democratic People's Republic of"], ["KR", "Korea, Republic of"], ["KW", "Kuwait"], ["KG", "Kyrgyzstan"], ["LA", "Lao People's Democratic Republic"], ["LV", "Latvia"], ["LB", "Lebanon"], ["LS", "Lesotho"], ["LR", "Liberia"], ["LY", "Libya"], ["LI", "Liechtenstein"], ["LT", "Lithuania"], ["LU", "Luxembourg"], ["MO", "Macao"], ["MG", "Madagascar"], ["MW", "Malawi"], ["MY", "Malaysia"], ["MV", "Maldives"], ["ML", "Mali"], ["MT", "Malta"], ["MH", "Marshall Islands"], ["MQ", "Martinique"], ["MR", "Mauritania"], ["MU", "Mauritius"], ["YT", "Mayotte"], ["MX", "Mexico"], ["FM", "Micronesia, Federated States of"], ["MD", "Moldova, Republic of"], ["MC", "Monaco"], ["MN", "Mongolia"], ["ME", "Montenegro"], ["MS", "Montserrat"], ["MA", "Morocco"], ["MZ", "Mozambique"], ["MM", "Myanmar"], ["NA", "Namibia"], ["NR", "Nauru"], ["NP", "Nepal"], ["NL", "Netherlands"], ["NC", "New Caledonia"], ["NZ", "New Zealand"], ["NI", "Nicaragua"], ["NE", "Niger"], ["NG", "Nigeria"], ["NU", "Niue"], ["NF", "Norfolk Island"], ["MK", "North Macedonia"], ["MP", "Northern Mariana Islands"], ["NO", "Norway"], ["OM", "Oman"], ["PK", "Pakistan"], ["PW", "Palau"], ["PS", "Palestine, State of"], ["PA", "Panama"], ["PG", "Papua New Guinea"], ["PY", "Paraguay"], ["PE", "Peru"], ["PH", "Philippines"], ["PN", "Pitcairn"], ["PL", "Poland"], ["PT", "Portugal"], ["PR", "Puerto Rico"], ["QA", "Qatar"], ["RO", "Romania"], ["RU", "Russian Federation"], ["RW", "Rwanda"], ["RE", "Réunion"], ["BL", "Saint Barthélemy"], ["SH", "Saint Helena, Ascension and Tristan da Cunha"], ["KN", "Saint Kitts and Nevis"], ["LC", "Saint Lucia"], ["MF", "Saint Martin (French part)"], ["PM", "Saint Pierre and Miquelon"], ["VC", "Saint Vincent and the Grenadines"], ["WS", "Samoa"], ["SM", "San Marino"], ["ST", "Sao Tome and Principe"], ["SA", "Saudi Arabia"], ["SN", "Senegal"], ["RS", "Serbia"], ["SC", "Seychelles"], ["SL", "Sierra Leone"], ["SG", "Singapore"], ["SX", "Sint Maarten (Dutch part)"], ["SK", "Slovakia"], ["SI", "Slovenia"], ["SB", "Solomon Islands"], ["SO", "Somalia"], ["ZA", "South Africa"], ["GS", "South Georgia and the South Sandwich Islands"], ["SS", "South Sudan"], ["ES", "Spain"], ["LK", "Sri Lanka"], ["SD", "Sudan"], ["SR", "Suriname"], ["SJ", "Svalbard and Jan Mayen"], ["SE", "Sweden"], ["CH", "Switzerland"], ["SY", "Syrian Arab Republic"], ["TW", "Taiwan, Province of China"], ["TJ", "Tajikistan"], ["TZ", "Tanzania, United Republic of"], ["TH", "Thailand"], ["TL", "Timor-Leste"], ["TG", "Togo"], ["TK", "Tokelau"], ["TO", "Tonga"], ["TT", "Trinidad and Tobago"], ["TN", "Tunisia"], ["TM", "Turkmenistan"], ["TC", "Turks and Caicos Islands"], ["TV", "Tuvalu"], ["TR", "Türkiye"], ["UG", "Uganda"], ["UA", "Ukraine"], ["AE", "United Arab Emirates"], ["GB", "United Kingdom"], ["US", "United States"], ["UM", "United States Minor Outlying Islands"], ["UY", "Uruguay"], ["UZ", "Uzbekistan"], ["VU", "Vanuatu"], ["VE", "Venezuela, Bolivarian Republic of"], ["VN", "Viet Nam"], ["VG", "Virgin Islands, British"], ["VI", "Virgin Islands, U.S."], ["WF", "Wallis and Futuna"], ["EH", "Western Sahara"], ["YE", "Yemen"], ["ZM", "Zambia"], ["ZW", "Zimbabwe"], ["AX", "Åland Islands"]];
+ all.forEach(([code,name])=>{const o=document.createElement("option");o.value=code;o.textContent=name;$("origin").appendChild(o)});
+}
+
+fillOrigin();
+migrateLegacyQueue().then(() => registerBackgroundSync()).then(() => requestOutboxFlush());
+
+const originGate=$("originGate"),originGateSelect=$("originGateSelect"),originMainSelect=$("origin");
+originGateSelect.innerHTML=originMainSelect.innerHTML;
+function finishOrigin(){
+ originMainSelect.value=originGateSelect.value;
+ originMainSelect.dispatchEvent(new Event("change",{bubbles:true}));
+ originGate.classList.add("hidden");
+}
+$("originConfirm").addEventListener("click",finishOrigin);
+$("originSkip").addEventListener("click",()=>{originGateSelect.value="";finishOrigin()});
+
+d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json").then(async world=>{
+ const geo=topojson.feature(world,world.objects.countries).features;
+ // Use country names and ISO alpha-2 codes from a lightweight public GeoJSON metadata file.
+ const meta=await d3.json("https://raw.githubusercontent.com/johan/world.geo.json/master/countries.geo.json").catch(()=>null);
+ const metaByName=new Map((meta?.features||[]).map(f=>[f.properties.name.toLowerCase(),f.properties]));
+ countries = geo.map(feature => {
+    const numericId = String(feature.id).padStart(3, "0");
+    const metadata =
+      metaByName.get((feature.properties.name || "").toLowerCase()) || {};
+
+    feature.id = numericId;
+    feature.properties = {
+      ...feature.properties,
+      ...metadata,
+      iso_a2: isoNumericToAlpha2[numericId] || ""
+    };
+
+    return feature;
+  });
+ svg.selectAll("path.country").data(countries).join("path").attr("class","country").attr("d",path).attr("fill","#d5e6f5").on("click",(e,f)=>{mode="map";showCountry(f)});
+ $("legend").innerHTML=cats.map(c=>`<span><i class="swatch" style="background:${c[2]}"></i>${c[1]}</span>`).join("");
+ $("map-help").textContent="Click a country to select it and rate or update your opinion.";
+ nextUnrated();
+}).catch(()=>{$("country").textContent="Map unavailable";setStatus("Please check your internet connection and refresh.")});
+})();
+</script>
+</body></html>
