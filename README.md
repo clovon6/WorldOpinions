@@ -36,4 +36,8 @@ World Opinions isn't about deciding which country is objectively better. It's ab
 
 **Your opinion is one data point. Millions of perspectives tell a bigger story.**
 
-🌍 **Explore. Rate. Discover.**
+### 🚀 Try World Opinions
+
+Curious to see how it works? Give it a try!
+
+🌍 **[Explore World Opinions](https://clovon6.github.io/WorldOpinions/)**
