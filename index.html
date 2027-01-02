@@ -795,7 +795,33 @@ main{width:100%;min-width:0}
   .survey { margin-top:10px; }
 }
 
-</style>
+
+/* Give the map footer breathing room when a whole region is selected. */
+.map-wrap.region-selected .map-caption{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  justify-items:center;
+  gap:10px;
+  padding:13px 8px 5px;
+}
+.map-wrap.region-selected #map-help{
+  width:100%;
+  text-align:center;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+.map-wrap.region-selected .legend{
+  width:100%;
+  justify-content:center;
+  gap:10px 16px;
+  padding-top:2px;
+}
+@media(max-width:520px){
+  .map-wrap.region-selected .map-caption{gap:9px;padding:12px 5px 5px}
+  .map-wrap.region-selected #map-help{font-size:11px}
+  .map-wrap.region-selected .legend{gap:8px 11px;font-size:11px}
+}
+\n</style>
 </head>
 <body>
 <div class="origin-gate" id="originGate" role="dialog" aria-modal="true" aria-labelledby="originHeading">
@@ -867,21 +893,24 @@ main{width:100%;min-width:0}
 const ENDPOINT="https://script.google.com/macros/s/AKfycbxWPzN-vBHdHvYgvLiqE3hUyewF7s1uATDGb34DpdYBSnpO8zJwOKejYaCkw_qPqeqadA/exec";
 
 const regions = [
- {name:"East Asia",countries:["China","Japan","Mongolia","North Korea","South Korea","Taiwan"]},
- {name:"Southeast Asia",countries:["Brunei","Cambodia","Indonesia","Laos","Malaysia","Myanmar","Philippines","Singapore","Thailand","Timor-Leste","Vietnam"]},
- {name:"South Asia",countries:["Afghanistan","Bangladesh","Bhutan","India","Maldives","Nepal","Pakistan","Sri Lanka"]},
- {name:"Central Asia",countries:["Kazakhstan","Kyrgyzstan","Tajikistan","Turkmenistan","Uzbekistan"]},
- {name:"West Asia",countries:["Armenia","Azerbaijan","Bahrain","Cyprus","Georgia","Iran","Iraq","Israel","Jordan","Kuwait","Lebanon","Oman","Palestine","Qatar","Saudi Arabia","Syria","Türkiye","United Arab Emirates","Yemen"]},
- {name:"Middle East",countries:["Bahrain","Cyprus","Egypt","Iran","Iraq","Israel","Jordan","Kuwait","Lebanon","Oman","Palestine","Qatar","Saudi Arabia","Syria","Türkiye","United Arab Emirates","Yemen"]},
- {name:"North Africa",countries:["Algeria","Egypt","Libya","Morocco","Sudan","Tunisia","Western Sahara"]},
- {name:"Sub-Saharan Africa",countries:["Angola","Benin","Botswana","Burkina Faso","Burundi","Cameroon","Central African Republic","Chad","Comoros","Congo","Democratic Republic of the Congo","Djibouti","Equatorial Guinea","Eritrea","Eswatini","Ethiopia","Gabon","Gambia","Ghana","Guinea","Guinea-Bissau","Kenya","Lesotho","Liberia","Madagascar","Malawi","Mali","Mauritania","Mauritius","Mozambique","Namibia","Niger","Nigeria","Rwanda","Senegal","Seychelles","Sierra Leone","Somalia","South Africa","South Sudan","Tanzania","Togo","Uganda","Zambia","Zimbabwe"]},
- {name:"Western Europe",countries:["Austria","Belgium","France","Germany","Liechtenstein","Luxembourg","Monaco","Netherlands","Switzerland"]},
- {name:"Eastern Europe",countries:["Belarus","Bulgaria","Czechia","Hungary","Moldova","Poland","Romania","Russia","Slovakia","Ukraine"]},
- {name:"North America",countries:["Canada","Mexico","United States"]},
- {name:"Central America",countries:["Belize","Costa Rica","El Salvador","Guatemala","Honduras","Nicaragua","Panama"]},
- {name:"Caribbean",countries:["Antigua and Barbuda","Bahamas","Barbados","Cuba","Dominica","Dominican Republic","Grenada","Haiti","Jamaica","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Trinidad and Tobago"]},
- {name:"South America",countries:["Argentina","Bolivia","Brazil","Chile","Colombia","Ecuador","Guyana","Paraguay","Peru","Suriname","Uruguay","Venezuela"]},
- {name:"Oceania",countries:["Australia","Fiji","Kiribati","Marshall Islands","Micronesia","Nauru","New Zealand","Palau","Papua New Guinea","Samoa","Solomon Islands","Tonga","Tuvalu","Vanuatu"]}
+ {name:"East Asia",codes:["CN","JP","MN","KP","KR","TW"]},
+ {name:"Southeast Asia",codes:["BN","KH","ID","LA","MY","MM","PH","SG","TH","TL","VN"]},
+ {name:"South Asia",codes:["AF","BD","BT","IN","MV","NP","PK","LK"]},
+ {name:"Central Asia",codes:["KZ","KG","TJ","TM","UZ"]},
+ {name:"West Asia",codes:["AM","AZ","BH","CY","GE","IR","IQ","IL","JO","KW","LB","OM","PS","QA","SA","SY","TR","AE","YE"]},
+ {name:"Middle East",codes:["BH","CY","EG","IR","IQ","IL","JO","KW","LB","OM","PS","QA","SA","SY","TR","AE","YE"]},
+ {name:"North Africa",codes:["DZ","EG","LY","MA","TN","EH"]},
+ {name:"West Africa",codes:["BJ","BF","GM","GH","GN","GW","CI","LR","ML","MR","NE","NG","SN","SL","TG"]},
+ {name:"Central Africa",codes:["AO","CM","CF","TD","CG","CD","GQ","GA"]},
+ {name:"East Africa",codes:["BI","KM","DJ","ER","ET","KE","MG","MW","MU","MZ","RW","SC","SO","SS","SD","TZ","UG"]},
+ {name:"Southern Africa",codes:["BW","SZ","LS","NA","ZA","ZM","ZW"]},
+ {name:"Western Europe",codes:["AT","BE","FR","DE","LI","LU","MC","NL","CH"]},
+ {name:"Eastern Europe",codes:["BY","BG","CZ","HU","MD","PL","RO","RU","SK","UA"]},
+ {name:"North America",codes:["CA","MX","US"]},
+ {name:"Central America",codes:["BZ","CR","SV","GT","HN","NI","PA"]},
+ {name:"Caribbean",codes:["AG","BS","BB","CU","DM","DO","GD","HT","JM","KN","LC","VC","TT"]},
+ {name:"South America",codes:["AR","BO","BR","CL","CO","EC","GY","PY","PE","SR","UY","VE"]},
+ {name:"Oceania",codes:["AU","FJ","KI","MH","FM","NR","NZ","PW","PG","WS","SB","TO","TV","VU"]}
 ];
 let selectedRegion = null;
 
@@ -1064,6 +1093,7 @@ function updateSubmissionStatus() {
 
 function paint(){svg.selectAll(".country").attr("fill",d=>cats.find(c=>c[0]===ratings[d.id])?.[2]||"#d5e6f5").classed("active",d=>selected&&d.id===selected.id)}
 function showCountry(f){
+  $("mapWrap").classList.remove("region-selected");
   selectedRegion = null;
   $("promptText").textContent = "What's your opinion of this country?";
   $("mapWrap").hidden=false;$("surveySection").hidden=false;$("completion").hidden=true;
@@ -1074,18 +1104,21 @@ function showCountry(f){
  paint();
 }
 
-function normalizedName(value){return String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"")}
-function findCountryByName(name){
- const aliases={"South Korea":"Korea, Republic of","North Korea":"Korea, Democratic People's Republic of","Vietnam":"Viet Nam","Russia":"Russian Federation","Türkiye":"Turkey","Palestine":"Palestine, State of","Bolivia":"Bolivia, Plurinational State of","Venezuela":"Venezuela, Bolivarian Republic of","Tanzania":"Tanzania, United Republic of","Micronesia":"Micronesia, Federated States of","Democratic Republic of the Congo":"Congo, The Democratic Republic of the"};
- const wanted=normalizedName(aliases[name]||name);
- return countries.find(c=>normalizedName(c.properties.name)===wanted)||countries.find(c=>normalizedName(c.properties.name).includes(wanted));
+function normalizedName(value){
+ return String(value||"").toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+}
+function findCountryByCode(code){
+ return countries.find(c=>String(c.properties.iso_a2||"").toUpperCase()===code) || null;
+}
+function getRegionCountries(region){
+ return region.codes.map(findCountryByCode).filter(Boolean);
 }
 function renderExploreResults(query=""){
  const q=normalizedName(query), host=$("exploreResults");
  $("regionCount").textContent=`${regions.length} regions available`;
  const rs=regions.filter(r=>!q||normalizedName(r.name).includes(q));
  const cs=q?countries.filter(c=>normalizedName(c.properties.name).includes(q)).slice(0,8):[];
- const rb=rs.map(r=>`<button class="explore-option" type="button" data-region="${r.name}"><span>🌍 ${r.name}</span><small>${r.countries.length} countries</small></button>`).join("");
+ const rb=rs.map(r=>`<button class="explore-option" type="button" data-region="${r.name}"><span>🌍 ${r.name}</span><small>${r.codes.length} countries</small></button>`).join("");
  const cb=cs.map(c=>`<button class="explore-option country-option" type="button" data-country="${c.id}"><span>${flagFromCode(c.properties.iso_a2||"")} ${c.properties.name}</span><small>Country</small></button>`).join("");
  host.innerHTML=rb+cb||'<div class="explore-empty">No matching countries or regions.</div>';
  host.querySelectorAll("[data-region]").forEach(b=>b.addEventListener("click",()=>chooseRegion(b.dataset.region)));
@@ -1097,8 +1130,14 @@ function renderExploreResults(query=""){
 function chooseRegion(name){
  const region=regions.find(r=>r.name===name);if(!region)return;
  closeExploreSearch();
- const members=region.countries.map(findCountryByName).filter(Boolean);
+ const members=getRegionCountries(region);
+ if(members.length!==region.codes.length){
+  const matched=new Set(members.map(c=>c.properties.iso_a2));
+  const missing=region.codes.filter(code=>!matched.has(code));
+  console.warn(`World Opinions: ${region.name} has unmatched ISO codes:`,missing);
+ }
  selectedRegion=region;mode="region";selected=null;
+ $("mapWrap").classList.add("region-selected");
  $("completion").hidden=true;$("mapWrap").hidden=false;$("surveySection").hidden=false;
  $("flag").textContent="🌍";$("country").textContent=region.name;
  $("counter").textContent=`REGION · ${members.length} COUNTRIES`;
@@ -1106,11 +1145,16 @@ function chooseRegion(name){
  document.querySelectorAll(".rate").forEach(b=>b.classList.remove("selected"));
  $("rated-count").textContent=`${members.filter(c=>ratings[c.id]).length} of ${members.length} already rated`;
  svg.selectAll(".country").classed("active",d=>members.some(m=>m.id===d.id));
- $("map-help").textContent=`${region.name} selected · ${members.length} countries will receive the same rating.`;
+ $("map-help").textContent=`${region.name} selected — your rating will apply to ${members.length} countries.`;
  $("surveySection").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 function applyRegionRating(region,rating){
- const members=region.countries.map(findCountryByName).filter(Boolean), respondentCountry=$("origin").value||"undisclosed";
+ const members=getRegionCountries(region), respondentCountry=$("origin").value||"undisclosed";
+ if(members.length!==region.codes.length){
+  const matched=new Set(members.map(c=>c.properties.iso_a2));
+  const missing=region.codes.filter(code=>!matched.has(code));
+  console.warn(`World Opinions: ${region.name} skipped unmatched ISO codes:`,missing);
+ }
  members.forEach(c=>{const oldRating=ratings[c.id]||null;ratings[c.id]=rating;enqueueSubmission({ratedCountry:String(c.properties.name||"").trim(),oldRating,newRating:rating,respondentCountry})});
  paint();selectedRegion=null;mode="reel";$("promptText").textContent="What's your opinion of this country?";
  queue=countries.filter(c=>!ratings[c.id]).map(c=>c.id);queueIndex=0;
