@@ -577,24 +577,223 @@ main {
 .completion p { color: var(--muted); font-size: 15px; line-height: 1.65; font-weight: 500; max-width: 460px; margin: 0 0 22px; }
 
 
-.explore-search{position:relative;z-index:2;padding:8px 8px 14px}
-.search-label{display:block;margin:0 0 8px 2px;color:var(--ink);font-size:13px;font-weight:700}
-.search-field{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 13px;border:1px solid #d9dce1;border-radius:11px;background:#fff;color:#6b7280}
+/* Compact map search: results overlay the map card instead of pushing it down. */
+.explore-search{position:relative;z-index:5;padding:2px 2px 10px}
+.search-field{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px;border:1px solid #d9dce1;border-radius:12px;background:#fff;color:#6b7280;box-shadow:0 1px 2px rgba(20,25,30,.03)}
 .search-field:focus-within{border-color:#4285f4;box-shadow:0 0 0 3px rgba(66,133,244,.12)}
-.search-field>span{font-size:23px;line-height:1}
+.search-field>span{font-size:21px;line-height:1}
 .search-field input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:500 14px Inter,Arial,sans-serif}
 .search-field button{border:0;background:transparent;color:#6b7280;font-size:22px;cursor:pointer}
-.region-directory{padding-top:13px}
-.region-directory-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 1px 9px;font-size:13px}
-.region-directory-heading span{color:var(--muted);font-size:11px;font-weight:600}
-.explore-results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.explore-option{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:10px 11px;border:1px solid #e8e9eb;border-radius:9px;background:#fff;color:var(--ink);text-align:left;cursor:pointer;font-size:12px;font-weight:650}
+
+.search-toolbar{display:flex;align-items:center;min-height:34px}
+.search-launch{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #e0e3e7;border-radius:9px;background:#fff;color:#3c4043;font:600 12px Inter,Arial,sans-serif;cursor:pointer}
+.search-launch svg{width:17px;height:17px;fill:none;stroke:#6b7280;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.search-launch:hover{background:#f8f9fa;border-color:#c9ced6}
+.search-toolbar .search-field{flex:1}
+.search-toolbar .search-field[hidden]{display:none!important}
+.browse-regions-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:8px;padding:8px 4px;border:0;background:transparent;color:var(--ink);text-align:left;cursor:pointer}
+.browse-regions-toggle>span:first-child{display:flex;align-items:baseline;gap:9px}
+.browse-regions-toggle strong{font-size:12px;font-weight:700}
+.browse-regions-toggle small{color:var(--muted);font-size:11px;font-weight:500}
+.browse-chevron{color:var(--muted);font-size:19px;transition:transform .16s}
+.browse-regions-toggle[aria-expanded="true"] .browse-chevron{transform:rotate(180deg)}
+.explore-results{position:absolute;top:calc(100% - 3px);left:2px;right:2px;max-height:min(330px,55vh);overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:12px;background:#fff;border:1px solid #e2e5e9;border-radius:13px;box-shadow:0 14px 36px rgba(25,35,45,.16)}
+.explore-results[hidden]{display:none!important}
+.explore-option{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:11px 12px;border:1px solid #e8e9eb;border-radius:9px;background:#fff;color:var(--ink);text-align:left;cursor:pointer;font-size:12px;font-weight:650}
 .explore-option:hover,.explore-option:focus-visible{border-color:#e2ad18;background:#fffaf0;outline:none}
 .explore-option small{flex:0 0 auto;color:#73777d;font-size:10px;font-weight:600}
 .explore-option.country-option{background:#f8fafc}
 .explore-empty{grid-column:1/-1;padding:12px;color:var(--muted);font-size:12px}
-@media(max-width:760px){.explore-results{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:380px){.explore-option{padding:9px 8px;font-size:11px}}
+@media(max-width:760px){.explore-results{grid-template-columns:repeat(2,minmax(0,1fr));max-height:48vh}}
+@media(max-width:420px){.explore-option{padding:9px 8px;font-size:11px}.browse-regions-toggle>span:first-child{gap:6px}}
+
+/* Keep the country reel comfortably inside the viewport at every breakpoint. */
+*,*::before,*::after{box-sizing:border-box}
+main{width:100%;min-width:0}
+.map-wrap{width:100%;min-width:0}
+#map{max-width:100%}
+.survey{
+  width:min(100%, 900px);
+  max-width:900px;
+  min-width:0;
+  padding:0 clamp(12px, 2.5vw, 28px);
+  margin:22px auto 0;
+}
+.country-title,.prompt,.ratings,.nav{min-width:0;max-width:100%}
+.ratings{grid-template-columns:repeat(5,minmax(0,1fr))}
+.rate{min-width:0;white-space:normal;overflow-wrap:anywhere}
+.search-icon{display:flex;align-items:center;justify-content:center;width:19px;height:19px;flex:0 0 19px}
+.search-icon svg{display:block;width:18px;height:18px;fill:none;stroke:#70757a;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.search-field input{width:100%}
+@media (min-width: 1100px){
+  .survey{width:min(100%, 900px);padding-left:20px;padding-right:20px}
+}
+@media (max-width: 760px){
+  .survey{width:100%;max-width:100%;padding-left:8px;padding-right:8px;margin-top:18px}
+  .ratings{gap:7px}
+  .rate{padding:13px 3px;font-size:clamp(11px,2.7vw,13px)}
+}
+@media (max-width: 480px){
+  main{padding-left:10px;padding-right:10px}
+  .survey{padding-left:2px;padding-right:2px}
+  .ratings{gap:5px}
+  .rate{padding:12px 1px;font-size:11px;border-radius:7px}
+  .nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;width:100%}
+  .nav button{min-width:0;padding:9px 4px;font-size:12px;white-space:nowrap}
+  .nav button:last-child{text-align:right}
+  .nav button:first-child{text-align:left}
+  .country-name{font-size:clamp(25px,7vw,34px);letter-spacing:-.8px;overflow-wrap:anywhere}
+  .prompt{padding:0 8px;line-height:1.5}
+}
+@media (max-width: 350px){
+  .ratings{gap:3px}
+  .rate{font-size:10px;padding:11px 0}
+  .nav{font-size:11px}
+}
+
+
+/* Fit the map and country reel together in a normal desktop viewport. */
+@media (min-width: 761px) {
+  main { padding-top: 16px; padding-bottom: 24px; }
+  .intro { margin-bottom: 13px; }
+  .intro h1 { font-size: clamp(30px, 3vw, 40px); }
+  .map-wrap { padding: 10px; }
+  #map {
+    height: clamp(255px, 34vh, 345px);
+    min-height: 255px;
+    max-height: 345px;
+    width: 100%;
+  }
+  .survey {
+    width: min(100%, 940px);
+    max-width: 940px;
+    margin-top: 12px;
+    padding: 0 18px;
+  }
+  .counter { margin-bottom: 4px; }
+  .country-title { min-height: 46px; gap: 10px; }
+  .flag { font-size: 32px; }
+  .country-name { font-size: clamp(28px, 3vw, 38px); }
+  .prompt { margin: 4px 0 10px; }
+  .ratings { gap: 8px; }
+  .rate { padding: 11px 5px; }
+  .nav { margin-top: 8px; }
+}
+/* On tablets and phones, reserve enough vertical room for the always-visible reel. */
+@media (max-width: 760px) {
+  main { padding-top: 14px; padding-bottom: 24px; }
+  .intro { margin-bottom: 12px; }
+  .intro h1 { font-size: clamp(27px, 6vw, 36px); }
+  #map {
+    height: clamp(190px, 34vh, 285px);
+    min-height: 190px;
+    max-height: 285px;
+    width: 100%;
+  }
+  .survey {
+    width: 100%;
+    max-width: 100%;
+    margin-top: 12px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .counter { margin-bottom: 4px; }
+  .country-title { min-height: 42px; }
+  .flag { font-size: 30px; }
+  .country-name { font-size: clamp(26px, 6vw, 36px); }
+  .prompt { margin: 5px 0 10px; }
+  .rate { padding-top: 11px; padding-bottom: 11px; }
+  .nav { margin-top: 8px; }
+}
+@media (max-width: 420px) {
+  #map { height: clamp(175px, 30vh, 235px); min-height: 175px; }
+  .survey { padding-left: 2px; padding-right: 2px; }
+  .country-title { gap: 7px; }
+  .country-name { font-size: clamp(24px, 7vw, 31px); }
+  .ratings { gap: 4px; }
+  .rate { padding: 10px 1px; font-size: 10px; }
+  .nav button { padding-left: 3px; padding-right: 3px; }
+}
+
+
+/* Restore the map's natural aspect ratio: fixed SVG heights were shrinking its drawing. */
+@media (min-width: 761px) {
+  #map {
+    display: block;
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 1000 / 520;
+  }
+}
+@media (max-width: 760px) {
+  #map {
+    display: block;
+    width: 100%;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    aspect-ratio: 1000 / 520;
+  }
+}
+
+
+/* Full-width collapsed search bar; it expands into the editable field on click. */
+.search-toolbar { width:100%; min-width:0; }
+.search-launch {
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:11px;
+  width:100%;
+  min-height:46px;
+  padding:0 14px;
+  border:1px solid #d9dce1;
+  border-radius:11px;
+  background:#fff;
+  color:#73777d;
+  text-align:left;
+  font:500 14px Inter,Arial,sans-serif;
+  box-shadow:0 1px 2px rgba(20,25,30,.03);
+}
+.search-launch svg { width:18px; height:18px; flex:0 0 18px; }
+.search-launch:hover { border-color:#b9c0c9; background:#fff; }
+.search-toolbar .search-field { min-height:46px; }
+.search-toolbar .search-field[hidden], .search-launch[hidden] { display:none!important; }
+
+/* Keep the full country-rating controls inside a typical desktop viewport. */
+@media (min-width:761px) {
+  main { padding-top:10px; padding-bottom:14px; }
+  .intro { margin-bottom:9px; }
+  .intro h1 { margin-bottom:5px; }
+  .map-wrap { padding:9px; }
+  #map {
+    width:100%;
+    height:clamp(360px, 45vh, 410px);
+    min-height:360px;
+    max-height:410px;
+  }
+  .map-caption { padding-top:8px; }
+  .survey {
+    width:min(100%,940px);
+    max-width:940px;
+    margin-top:8px;
+    padding:0 16px;
+  }
+  .counter { margin-bottom:1px; }
+  .country-title { min-height:40px; }
+  .country-title .flag { font-size:29px; }
+  .country-title .country-name { font-size:32px; }
+  .prompt { margin:2px 0 7px; }
+  .ratings { gap:7px; }
+  .rate { padding-top:9px; padding-bottom:9px; }
+  .nav { margin-top:5px; }
+}
+@media (max-width:760px) {
+  .search-launch { min-height:44px; font-size:13px; }
+  .survey { margin-top:10px; }
+}
 
 </style>
 </head>
@@ -619,17 +818,23 @@ main {
  <div class="intro"><h1>A world of opinions.</h1><p>A voluntary, anonymous survey. Explore the map and share your view of each country.</p></div>
  <section class="map-wrap" id="mapWrap">
 
-  <div class="explore-search">
-    <label class="search-label" for="exploreSearch">Find a country or explore a region</label>
-    <div class="search-field">
-      <span aria-hidden="true">⌕</span>
-      <input id="exploreSearch" type="search" placeholder="Search countries or regions…" autocomplete="off">
-      <button id="clearExploreSearch" type="button" aria-label="Clear search" hidden>×</button>
+  <div class="explore-search" id="exploreSearchPanel">
+    <div class="search-toolbar">
+      <button class="search-launch" id="searchLaunch" type="button" aria-label="Open country and region search" aria-expanded="false">
+        <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg>
+        <span>Search a country or region…</span>
+      </button>
+      <div class="search-field" id="searchField" hidden>
+        <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></span>
+        <input id="exploreSearch" type="search" placeholder="Search a country or region…" autocomplete="off" aria-label="Search countries or regions">
+        <button id="clearExploreSearch" type="button" aria-label="Clear search" hidden>×</button>
+      </div>
     </div>
-    <div class="region-directory">
-      <div class="region-directory-heading"><strong>Browse regions</strong><span id="regionCount">14 regions</span></div>
-      <div id="exploreResults" class="explore-results"></div>
-    </div>
+    <button class="browse-regions-toggle" id="browseRegionsToggle" type="button" aria-expanded="false" aria-controls="exploreResults">
+      <span><strong>Browse regions</strong><small id="regionCount">14 regions available</small></span>
+      <span class="browse-chevron" aria-hidden="true">⌄</span>
+    </button>
+    <div class="explore-results" id="exploreResults" hidden></div>
   </div>
   <svg id="map" viewBox="0 0 1000 520" role="img" aria-label="Interactive world map"></svg>
   <div class="map-caption"><span id="map-help">Select any country on the map, or use the country reel below.</span><div class="legend" id="legend"></div></div>
@@ -877,6 +1082,7 @@ function findCountryByName(name){
 }
 function renderExploreResults(query=""){
  const q=normalizedName(query), host=$("exploreResults");
+ $("regionCount").textContent=`${regions.length} regions available`;
  const rs=regions.filter(r=>!q||normalizedName(r.name).includes(q));
  const cs=q?countries.filter(c=>normalizedName(c.properties.name).includes(q)).slice(0,8):[];
  const rb=rs.map(r=>`<button class="explore-option" type="button" data-region="${r.name}"><span>🌍 ${r.name}</span><small>${r.countries.length} countries</small></button>`).join("");
@@ -885,11 +1091,12 @@ function renderExploreResults(query=""){
  host.querySelectorAll("[data-region]").forEach(b=>b.addEventListener("click",()=>chooseRegion(b.dataset.region)));
  host.querySelectorAll("[data-country]").forEach(b=>b.addEventListener("click",()=>{
   selectedRegion=null;mode="map";const c=countries.find(x=>x.id===b.dataset.country);
-  if(c)showCountry(c);
+  if(c){showCountry(c);closeExploreSearch();}
  }));
 }
 function chooseRegion(name){
  const region=regions.find(r=>r.name===name);if(!region)return;
+ closeExploreSearch();
  const members=region.countries.map(findCountryByName).filter(Boolean);
  selectedRegion=region;mode="region";selected=null;
  $("completion").hidden=true;$("mapWrap").hidden=false;$("surveySection").hidden=false;
@@ -909,9 +1116,41 @@ function applyRegionRating(region,rating){
  queue=countries.filter(c=>!ratings[c.id]).map(c=>c.id);queueIndex=0;
  if(queue.length)nextUnrated();else{requestOutboxFlush();$("mapWrap").hidden=true;$("surveySection").hidden=true;$("completion").hidden=false}
 }
-$("exploreSearch").addEventListener("input",e=>{$("clearExploreSearch").hidden=!e.target.value;renderExploreResults(e.target.value)});
-$("clearExploreSearch").addEventListener("click",()=>{$("exploreSearch").value="";$("clearExploreSearch").hidden=true;renderExploreResults();$("exploreSearch").focus()});
-
+function openExploreSearch(){
+ $("searchField").hidden=false;
+ $("searchLaunch").hidden=true;
+ $("searchLaunch").setAttribute("aria-expanded","true");
+ $("exploreSearch").focus();
+}
+function closeExploreSearch(){
+ $("searchField").hidden=true;
+ $("searchLaunch").hidden=false;
+ $("searchLaunch").setAttribute("aria-expanded","false");
+ $("exploreSearch").value="";
+ $("clearExploreSearch").hidden=true;
+ $("exploreResults").hidden=true;
+ $("browseRegionsToggle").setAttribute("aria-expanded","false");
+}
+$("searchLaunch").addEventListener("click",openExploreSearch);
+$("browseRegionsToggle").addEventListener("click",()=>{
+ const opening=$("exploreResults").hidden;
+ $("exploreResults").hidden=!opening;
+ $("browseRegionsToggle").setAttribute("aria-expanded",String(opening));
+ if(opening){$("exploreSearch").value="";$("clearExploreSearch").hidden=true;renderExploreResults();}
+});
+$("exploreSearch").addEventListener("input",e=>{
+ $("clearExploreSearch").hidden=!e.target.value;
+ $("exploreResults").hidden=false;
+ $("browseRegionsToggle").setAttribute("aria-expanded","true");
+ renderExploreResults(e.target.value);
+});
+$("clearExploreSearch").addEventListener("click",()=>{
+ $("exploreSearch").value="";$("clearExploreSearch").hidden=true;
+ renderExploreResults();$("exploreSearch").focus();
+});
+document.addEventListener("pointerdown",event=>{
+ if(!$("exploreSearchPanel").contains(event.target)) closeExploreSearch();
+});
 function nextUnrated(){$("completion").hidden=true;queue=countries.filter(c=>!ratings[c.id]).map(c=>c.id);if(!queue.length){requestOutboxFlush();selected=null;paint();$("mapWrap").hidden=true;$("surveySection").hidden=true;$("completion").hidden=false;return}
  queueIndex=Math.min(queueIndex,queue.length-1);const f=countries.find(c=>c.id===queue[queueIndex]);showCountry(f)}
 function moveToNext(){queue=countries.filter(c=>!ratings[c.id]).map(c=>c.id);if(!queue.length){nextUnrated();return}queueIndex=0;nextUnrated()}
