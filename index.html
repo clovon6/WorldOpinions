@@ -576,6 +576,26 @@ main {
 .completion h2 { color: var(--ink); font-size: clamp(25px, 4vw, 36px); letter-spacing: -1px; margin: 0 0 10px; }
 .completion p { color: var(--muted); font-size: 15px; line-height: 1.65; font-weight: 500; max-width: 460px; margin: 0 0 22px; }
 
+
+.explore-search{position:relative;z-index:2;padding:8px 8px 14px}
+.search-label{display:block;margin:0 0 8px 2px;color:var(--ink);font-size:13px;font-weight:700}
+.search-field{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 13px;border:1px solid #d9dce1;border-radius:11px;background:#fff;color:#6b7280}
+.search-field:focus-within{border-color:#4285f4;box-shadow:0 0 0 3px rgba(66,133,244,.12)}
+.search-field>span{font-size:23px;line-height:1}
+.search-field input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:500 14px Inter,Arial,sans-serif}
+.search-field button{border:0;background:transparent;color:#6b7280;font-size:22px;cursor:pointer}
+.region-directory{padding-top:13px}
+.region-directory-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 1px 9px;font-size:13px}
+.region-directory-heading span{color:var(--muted);font-size:11px;font-weight:600}
+.explore-results{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.explore-option{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:10px 11px;border:1px solid #e8e9eb;border-radius:9px;background:#fff;color:var(--ink);text-align:left;cursor:pointer;font-size:12px;font-weight:650}
+.explore-option:hover,.explore-option:focus-visible{border-color:#e2ad18;background:#fffaf0;outline:none}
+.explore-option small{flex:0 0 auto;color:#73777d;font-size:10px;font-weight:600}
+.explore-option.country-option{background:#f8fafc}
+.explore-empty{grid-column:1/-1;padding:12px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.explore-results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){.explore-option{padding:9px 8px;font-size:11px}}
+
 </style>
 </head>
 <body>
@@ -598,13 +618,26 @@ main {
 <main>
  <div class="intro"><h1>A world of opinions.</h1><p>A voluntary, anonymous survey. Explore the map and share your view of each country.</p></div>
  <section class="map-wrap" id="mapWrap">
+
+  <div class="explore-search">
+    <label class="search-label" for="exploreSearch">Find a country or explore a region</label>
+    <div class="search-field">
+      <span aria-hidden="true">⌕</span>
+      <input id="exploreSearch" type="search" placeholder="Search countries or regions…" autocomplete="off">
+      <button id="clearExploreSearch" type="button" aria-label="Clear search" hidden>×</button>
+    </div>
+    <div class="region-directory">
+      <div class="region-directory-heading"><strong>Browse regions</strong><span id="regionCount">14 regions</span></div>
+      <div id="exploreResults" class="explore-results"></div>
+    </div>
+  </div>
   <svg id="map" viewBox="0 0 1000 520" role="img" aria-label="Interactive world map"></svg>
   <div class="map-caption"><span id="map-help">Select any country on the map, or use the country reel below.</span><div class="legend" id="legend"></div></div>
  </section>
  <section class="survey" id="surveySection">
   <div class="counter" id="counter">COUNTRY REEL · LOADING</div>
   <div class="country-title"><span class="flag" id="flag">🌍</span><span class="country-name" id="country">Loading map…</span></div>
-  <p class="prompt">What's your opinion of this country?</p>
+  <p class="prompt" id="promptText">What's your opinion of this country?</p>
   <div class="ratings" id="ratings">
    <button class="rate hate" data-rating="hate">Hate</button><button class="rate dislike" data-rating="dislike">Dislike</button><button class="rate neutral" data-rating="neutral">Neutral</button><button class="rate like" data-rating="like">Like</button><button class="rate love" data-rating="love">Love</button>
   </div>
@@ -627,6 +660,26 @@ main {
 <script>
 (()=>{
 const ENDPOINT="https://script.google.com/macros/s/AKfycbxWPzN-vBHdHvYgvLiqE3hUyewF7s1uATDGb34DpdYBSnpO8zJwOKejYaCkw_qPqeqadA/exec";
+
+const regions = [
+ {name:"East Asia",countries:["China","Japan","Mongolia","North Korea","South Korea","Taiwan"]},
+ {name:"Southeast Asia",countries:["Brunei","Cambodia","Indonesia","Laos","Malaysia","Myanmar","Philippines","Singapore","Thailand","Timor-Leste","Vietnam"]},
+ {name:"South Asia",countries:["Afghanistan","Bangladesh","Bhutan","India","Maldives","Nepal","Pakistan","Sri Lanka"]},
+ {name:"Central Asia",countries:["Kazakhstan","Kyrgyzstan","Tajikistan","Turkmenistan","Uzbekistan"]},
+ {name:"West Asia",countries:["Armenia","Azerbaijan","Bahrain","Cyprus","Georgia","Iran","Iraq","Israel","Jordan","Kuwait","Lebanon","Oman","Palestine","Qatar","Saudi Arabia","Syria","Türkiye","United Arab Emirates","Yemen"]},
+ {name:"Middle East",countries:["Bahrain","Cyprus","Egypt","Iran","Iraq","Israel","Jordan","Kuwait","Lebanon","Oman","Palestine","Qatar","Saudi Arabia","Syria","Türkiye","United Arab Emirates","Yemen"]},
+ {name:"North Africa",countries:["Algeria","Egypt","Libya","Morocco","Sudan","Tunisia","Western Sahara"]},
+ {name:"Sub-Saharan Africa",countries:["Angola","Benin","Botswana","Burkina Faso","Burundi","Cameroon","Central African Republic","Chad","Comoros","Congo","Democratic Republic of the Congo","Djibouti","Equatorial Guinea","Eritrea","Eswatini","Ethiopia","Gabon","Gambia","Ghana","Guinea","Guinea-Bissau","Kenya","Lesotho","Liberia","Madagascar","Malawi","Mali","Mauritania","Mauritius","Mozambique","Namibia","Niger","Nigeria","Rwanda","Senegal","Seychelles","Sierra Leone","Somalia","South Africa","South Sudan","Tanzania","Togo","Uganda","Zambia","Zimbabwe"]},
+ {name:"Western Europe",countries:["Austria","Belgium","France","Germany","Liechtenstein","Luxembourg","Monaco","Netherlands","Switzerland"]},
+ {name:"Eastern Europe",countries:["Belarus","Bulgaria","Czechia","Hungary","Moldova","Poland","Romania","Russia","Slovakia","Ukraine"]},
+ {name:"North America",countries:["Canada","Mexico","United States"]},
+ {name:"Central America",countries:["Belize","Costa Rica","El Salvador","Guatemala","Honduras","Nicaragua","Panama"]},
+ {name:"Caribbean",countries:["Antigua and Barbuda","Bahamas","Barbados","Cuba","Dominica","Dominican Republic","Grenada","Haiti","Jamaica","Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines","Trinidad and Tobago"]},
+ {name:"South America",countries:["Argentina","Bolivia","Brazil","Chile","Colombia","Ecuador","Guyana","Paraguay","Peru","Suriname","Uruguay","Venezuela"]},
+ {name:"Oceania",countries:["Australia","Fiji","Kiribati","Marshall Islands","Micronesia","Nauru","New Zealand","Palau","Papua New Guinea","Samoa","Solomon Islands","Tonga","Tuvalu","Vanuatu"]}
+];
+let selectedRegion = null;
+
 const cats = [
   ["hate", "Hate", "#ea4335"],
   ["dislike", "Dislike", "#f29900"],
@@ -806,6 +859,8 @@ function updateSubmissionStatus() {
 
 function paint(){svg.selectAll(".country").attr("fill",d=>cats.find(c=>c[0]===ratings[d.id])?.[2]||"#d5e6f5").classed("active",d=>selected&&d.id===selected.id)}
 function showCountry(f){
+  selectedRegion = null;
+  $("promptText").textContent = "What's your opinion of this country?";
   $("mapWrap").hidden=false;$("surveySection").hidden=false;$("completion").hidden=true;
  selected=f;$("country").textContent=f.properties.name;$("flag").textContent=flagFromCode(f.properties.iso_a2||"");
  $("counter").textContent=mode==="reel"?`COUNTRY REEL · ${Math.min(Object.keys(ratings).length+1,countries.length)} / ${countries.length}`:"MAP SELECTION";
@@ -813,6 +868,50 @@ function showCountry(f){
  $("rated-count").textContent=`${Object.keys(ratings).length} rated`;
  paint();
 }
+
+function normalizedName(value){return String(value||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"")}
+function findCountryByName(name){
+ const aliases={"South Korea":"Korea, Republic of","North Korea":"Korea, Democratic People's Republic of","Vietnam":"Viet Nam","Russia":"Russian Federation","Türkiye":"Turkey","Palestine":"Palestine, State of","Bolivia":"Bolivia, Plurinational State of","Venezuela":"Venezuela, Bolivarian Republic of","Tanzania":"Tanzania, United Republic of","Micronesia":"Micronesia, Federated States of","Democratic Republic of the Congo":"Congo, The Democratic Republic of the"};
+ const wanted=normalizedName(aliases[name]||name);
+ return countries.find(c=>normalizedName(c.properties.name)===wanted)||countries.find(c=>normalizedName(c.properties.name).includes(wanted));
+}
+function renderExploreResults(query=""){
+ const q=normalizedName(query), host=$("exploreResults");
+ const rs=regions.filter(r=>!q||normalizedName(r.name).includes(q));
+ const cs=q?countries.filter(c=>normalizedName(c.properties.name).includes(q)).slice(0,8):[];
+ const rb=rs.map(r=>`<button class="explore-option" type="button" data-region="${r.name}"><span>🌍 ${r.name}</span><small>${r.countries.length} countries</small></button>`).join("");
+ const cb=cs.map(c=>`<button class="explore-option country-option" type="button" data-country="${c.id}"><span>${flagFromCode(c.properties.iso_a2||"")} ${c.properties.name}</span><small>Country</small></button>`).join("");
+ host.innerHTML=rb+cb||'<div class="explore-empty">No matching countries or regions.</div>';
+ host.querySelectorAll("[data-region]").forEach(b=>b.addEventListener("click",()=>chooseRegion(b.dataset.region)));
+ host.querySelectorAll("[data-country]").forEach(b=>b.addEventListener("click",()=>{
+  selectedRegion=null;mode="map";const c=countries.find(x=>x.id===b.dataset.country);
+  if(c)showCountry(c);
+ }));
+}
+function chooseRegion(name){
+ const region=regions.find(r=>r.name===name);if(!region)return;
+ const members=region.countries.map(findCountryByName).filter(Boolean);
+ selectedRegion=region;mode="region";selected=null;
+ $("completion").hidden=true;$("mapWrap").hidden=false;$("surveySection").hidden=false;
+ $("flag").textContent="🌍";$("country").textContent=region.name;
+ $("counter").textContent=`REGION · ${members.length} COUNTRIES`;
+ $("promptText").textContent=`What's your opinion of ${region.name}? Your rating will apply to all ${members.length} countries.`;
+ document.querySelectorAll(".rate").forEach(b=>b.classList.remove("selected"));
+ $("rated-count").textContent=`${members.filter(c=>ratings[c.id]).length} of ${members.length} already rated`;
+ svg.selectAll(".country").classed("active",d=>members.some(m=>m.id===d.id));
+ $("map-help").textContent=`${region.name} selected · ${members.length} countries will receive the same rating.`;
+ $("surveySection").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function applyRegionRating(region,rating){
+ const members=region.countries.map(findCountryByName).filter(Boolean), respondentCountry=$("origin").value||"undisclosed";
+ members.forEach(c=>{const oldRating=ratings[c.id]||null;ratings[c.id]=rating;enqueueSubmission({ratedCountry:String(c.properties.name||"").trim(),oldRating,newRating:rating,respondentCountry})});
+ paint();selectedRegion=null;mode="reel";$("promptText").textContent="What's your opinion of this country?";
+ queue=countries.filter(c=>!ratings[c.id]).map(c=>c.id);queueIndex=0;
+ if(queue.length)nextUnrated();else{requestOutboxFlush();$("mapWrap").hidden=true;$("surveySection").hidden=true;$("completion").hidden=false}
+}
+$("exploreSearch").addEventListener("input",e=>{$("clearExploreSearch").hidden=!e.target.value;renderExploreResults(e.target.value)});
+$("clearExploreSearch").addEventListener("click",()=>{$("exploreSearch").value="";$("clearExploreSearch").hidden=true;renderExploreResults();$("exploreSearch").focus()});
+
 function nextUnrated(){$("completion").hidden=true;queue=countries.filter(c=>!ratings[c.id]).map(c=>c.id);if(!queue.length){requestOutboxFlush();selected=null;paint();$("mapWrap").hidden=true;$("surveySection").hidden=true;$("completion").hidden=false;return}
  queueIndex=Math.min(queueIndex,queue.length-1);const f=countries.find(c=>c.id===queue[queueIndex]);showCountry(f)}
 function moveToNext(){queue=countries.filter(c=>!ratings[c.id]).map(c=>c.id);if(!queue.length){nextUnrated();return}queueIndex=0;nextUnrated()}
@@ -861,7 +960,8 @@ function submitDelta(country, newRating) {
 
 document.querySelectorAll(".rate").forEach(button => {
   button.addEventListener("click", () => {
-    if (selected) submitDelta(selected, button.dataset.rating);
+    if (selectedRegion) applyRegionRating(selectedRegion, button.dataset.rating);
+    else if (selected) submitDelta(selected, button.dataset.rating);
   });
 });
 $("previous").addEventListener("click",()=>{if(!countries.length)return;if(mode==="reel"){queue=countries.filter(c=>!ratings[c.id]).map(c=>c.id);if(queue.length){queueIndex=(queueIndex+1)%queue.length;showCountry(countries.find(c=>c.id===queue[queueIndex]))}}else if(selected)showCountry(selected)});
@@ -960,6 +1060,7 @@ d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json").then(a
   });
  svg.selectAll("path.country").data(countries).join("path").attr("class","country").attr("d",path).attr("fill","#d5e6f5").on("click",(e,f)=>{mode="map";showCountry(f)});
  $("legend").innerHTML=cats.map(c=>`<span><i class="swatch" style="background:${c[2]}"></i>${c[1]}</span>`).join("");
+ renderExploreResults();
  $("map-help").textContent="Click a country to select it and rate or update your opinion.";
  nextUnrated();
 }).catch(()=>{$("country").textContent="Map unavailable";setStatus("Please check your internet connection and refresh.")});
